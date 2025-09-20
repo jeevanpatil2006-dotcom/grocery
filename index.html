@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Grocery Shop Billing</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    margin: 20px;
+    background: #f9f9f9;
+  }
+  h1 {
+    text-align: center;
+  }
+  .container {
+    max-width: 800px;
+    margin: auto;
+    background: white;
+    padding: 20px;
+    box-shadow: 0 0 10px #ccc;
+    border-radius: 6px;
+  }
+  label {
+    display: inline-block;
+    width: 120px;
+    margin-bottom: 10px;
+  }
+  input[type="text"], input[type="number"] {
+    width: calc(100% - 140px);
+    padding: 6px;
+    margin-bottom: 10px;
+  }
+  button {
+    padding: 8px 15px;
+    background: #28a745;
+    border: none;
+    color: white;
+    cursor: pointer;
+    border-radius: 3px;
+    font-size: 14px;
+  }
+  button:hover {
+    background: #218838;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+  }
+  table, th, td {
+    border: 1px solid #aaa;
+  }
+  th, td {
+    padding: 8px;
+    text-align: center;
+  }
+  #receipt {
+    margin-top: 30px;
+    padding: 15px;
+    border: 1px dashed #666;
+    white-space: pre-wrap;
+    background: #f0f0f0;
+    font-family: monospace;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Grocery Shop Billing</h1>
+
+  <div>
+    <label for="itemName">Item Name:</label>
+    <input type="text" id="itemName" placeholder="Enter item name" />
+  </div>
+  <div>
+    <label for="itemQty">Quantity:</label>
+    <input type="number" id="itemQty" min="1" placeholder="Enter quantity" />
+  </div>
+  <div>
+    <label for="itemPrice">Price per Unit:</label>
+    <input type="number" id="itemPrice" min="0" step="0.01" placeholder="Enter unit price" />
+  </div>
+  <button onclick="addItem()">Add Item</button>
+
+  <table id="billTable">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Item Name</th>
+        <th>Quantity</th>
+        <th>Price per Unit ($)</th>
+        <th>Total Price ($)</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- Items will be added here -->
+    </tbody>
+    <tfoot>
+      <tr>
+        <th colspan="4" style="text-align:right;">Total Amount ($):</th>
+        <th id="totalAmount">0.00</th>
+        <th></th>
+      </tr>
+    </tfoot>
+  </table>
+
+  <button style="margin-top:20px; background:#007bff;" onclick="generateReceipt()">Generate Receipt</button>
+
+  <div id="receipt"></div>
+</div>
+
+<script>
+  const items = [];
+
+  function addItem() {
+    const name = document.getElementById('itemName').value.trim();
+    const qty = parseInt(document.getElementById('itemQty').value);
+    const price = parseFloat(document.getElementById('itemPrice').value);
+
+    if (!name) {
+      alert('Please enter the item name.');
+      return;
+    }
+    if (!qty || qty <= 0) {
+      alert('Please enter a valid quantity.');
+      return;
+    }
+    if (!price || price < 0) {
+      alert('Please enter a valid price.');
+      return;
+    }
+
+    items.push({ name, qty, price });
+    updateTable();
+
+    // Clear inputs
+    document.getElementById('itemName').value = '';
+    document.getElementById('itemQty').value = '';
+    document.getElementById('itemPrice').value = '';
+  }
+
+  function updateTable() {
+    const tbody = document.querySelector('#billTable tbody');
+    tbody.innerHTML = '';
+
+    let totalAmount = 0;
+    items.forEach((item, index) => {
+      const totalPrice = item.qty * item.price;
+      totalAmount += totalPrice;
+
+      const tr = document.createElement('tr');
+
+      tr.innerHTML = `
+        <td>${index + 1}</td>
+        <td>${item.name}</td>
+        <td>${item.qty}</td>
+        <td>${item.price.toFixed(2)}</td>
+        <td>${totalPrice.toFixed(2)}</td>
+        <td><button style="background:#dc3545;" onclick="removeItem(${index})">Remove</button></td>
+      `;
+
+      tbody.appendChild(tr);
+    });
+
+    document.getElementById('totalAmount').textContent = totalAmount.toFixed(2);
+  }
+
+  function removeItem(index) {
+    items.splice(index, 1);
+    updateTable();
+  }
+
+  function generateReceipt() {
+    if (items.length === 0) {
+      alert('No items added.');
+      return;
+    }
+
+    let receiptText = '***** Grocery Shop Receipt *****\n';
+    receiptText += `Date: ${new Date().toLocaleString()}\n\n`;
+    receiptText += 'S.No  Item         Qty  Unit Price  Total\n';
+    receiptText += '-----------------------------------------\n';
+
+    let grandTotal = 0;
+    items.forEach((item, i) => {
+      const total = item.qty * item.price;
+      grandTotal += total;
+      receiptText += `${(i+1).toString().padEnd(5)} ${item.name.padEnd(12)} ${item.qty.toString().padEnd(4)} $${item.price.toFixed(2).padEnd(10)} $${total.toFixed(2)}\n`;
+    });
+
+    receiptText += '-----------------------------------------\n';
+    receiptText += `Grand Total: $${grandTotal.toFixed(2)}\n`;
+    receiptText += 'Thank you for shopping with us!\n';
+
+    document.getElementById('receipt').textContent = receiptText;
+  }
+</script>
+
+</body>
+</html>
